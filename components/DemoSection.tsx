@@ -134,8 +134,8 @@ const CollapseIcon = () => (
 
 const StackBlitzIcon = () => (
   <svg
-    width="12"
-    height="12"
+    width="13"
+    height="13"
     viewBox="0 0 24 24"
     fill="currentColor"
     aria-hidden="true"
