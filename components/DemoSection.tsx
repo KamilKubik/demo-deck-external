@@ -20,8 +20,7 @@
  * sdk.embedProjectId() is called again with the updated theme option.
  *
  * Fullscreen: a React portal renders a second embed in a full-viewport
- * overlay. It has its own container and lifecycle — no second boot needed
- * if the section embed already ran (same project, separate iframe).
+ * overlay. It has its own container and lifecycle.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -133,6 +132,18 @@ const CollapseIcon = () => (
   </svg>
 );
 
+const StackBlitzIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M12 0L1.5 6.75v10.5L12 24l10.5-6.75V6.75L12 0zm-.75 18.75v-7.5l-6 3.75 6-10.5v7.5l6-3.75-6 10.5z" />
+  </svg>
+);
+
 const ExternalLinkIcon = () => (
   <svg
     width="11"
@@ -216,16 +227,11 @@ export function DemoSection({
 
   const ordinal = String(index + 1).padStart(2, "0");
 
-  // ── Core embed factory ───────────────────────────────────────────────────
-  //
-  // Calls sdk.embedProjectId() — the official SDK method for embedding an
-  // existing StackBlitz project into a container element.
-  //
+  // ── Core embed factory ─────────────────────────────────────────────────
   // forceEmbedLayout: true  removes the StackBlitz top navigation bar
-  //                         (project name, Fork button, Sign-in button)
-  // hideNavigation: true    removes the URL bar shown above the preview panel
-  // view: 'default'         renders editor (left) + preview (right)
-  // openFile                opens the file from the ?file= URL param (if any)
+  // hideNavigation: true    removes the URL bar above the preview panel
+  // view: 'default'         editor (left) + live preview (right)
+  // openFile                opens the file from the ?file= URL param
   // theme                   matches the app's current light/dark mode
 
   const createEmbed = useCallback(
@@ -270,15 +276,14 @@ export function DemoSection({
   }, [shouldEmbed]);
 
   // ── Section embed lifecycle ──────────────────────────────────────────────
-  // Runs when lazy load fires, and re-runs if theme changes (createEmbed
-  // has theme in its dependency array, so a new function reference is created
-  // on theme toggle, which triggers this effect to clean up and re-embed).
+  // Re-runs on lazy load trigger and on theme change (createEmbed has theme
+  // in its dependency array, producing a new reference on each toggle).
 
   useEffect(() => {
     const container = embedRef.current;
     if (!shouldEmbed || !container) return;
 
-    container.innerHTML = ""; // clear previous embed before re-embedding
+    container.innerHTML = "";
     createEmbed(container);
 
     return () => {
@@ -287,8 +292,7 @@ export function DemoSection({
   }, [shouldEmbed, createEmbed]);
 
   // ── Fullscreen embed lifecycle ───────────────────────────────────────────
-  // Runs each time fullscreen opens. Uses its own container and iframe so
-  // it doesn't interfere with the section embed already running.
+  // Independent container so it doesn't interfere with the section embed.
 
   useEffect(() => {
     const container = fsEmbedRef.current;
@@ -302,7 +306,7 @@ export function DemoSection({
     };
   }, [isFullscreen, createEmbed]);
 
-  // ── Fullscreen scroll lock + Escape key ──────────────────────────────────
+  // ── Fullscreen scroll lock + Escape ──────────────────────────────────────
 
   useEffect(() => {
     document.body.style.overflow = isFullscreen ? "hidden" : "";
@@ -320,7 +324,7 @@ export function DemoSection({
     return () => document.removeEventListener("keydown", onKey);
   }, [isFullscreen]);
 
-  // ── Render ───────────────────────────────────────────────────────────────
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <>
@@ -331,7 +335,7 @@ export function DemoSection({
         data-demo-section
         aria-hidden={isFullscreen}
       >
-        {/* Header */}
+        {/* Section header */}
         <header className="flex items-start gap-3 mb-5">
           <span
             className="text-[10.5px] font-mono font-medium text-[#908fa0] dark:text-[#4f4d5e] mt-[5px] shrink-0 tracking-wider select-none"
@@ -370,6 +374,7 @@ export function DemoSection({
               rel="noopener noreferrer"
               className={primaryBtn}
             >
+              <StackBlitzIcon />
               Open in StackBlitz
               <ExternalLinkIcon />
             </a>
@@ -389,7 +394,7 @@ export function DemoSection({
          * The SDK replaces this div's content with an <iframe>.
          * [&>iframe] targets the injected iframe so it always fills the box.
          * The spinner is shown until shouldEmbed becomes true (lazy load). */}
-        <div className="h-[600px] rounded-xl border border-[#d1d0d8] dark:border-[#3c3a4a] overflow-hidden mb-5 shadow-sm">
+        <div className="h-[716px] rounded-xl border border-[#d1d0d8] dark:border-[#3c3a4a] overflow-hidden mb-5 shadow-sm">
           {shouldEmbed ? (
             <div
               ref={embedRef}
@@ -446,6 +451,7 @@ export function DemoSection({
                 rel="noopener noreferrer"
                 className={primaryBtn}
               >
+                <StackBlitzIcon />
                 Open in StackBlitz
                 <ExternalLinkIcon />
               </a>

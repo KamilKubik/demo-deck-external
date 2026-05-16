@@ -9,10 +9,10 @@ export const DEMOS: readonly Demo[] = [
       "https://stackblitz.com/edit/vitejs-vite-burfgft5?file=src%2FApp.tsx",
     tags: ["spline", "time-series", "animation"],
     description: [
-      "Crosshair tooltip synchronised across multiple series via shared: true",
-      'Smooth spline interpolation — swap type to "line" for straight segments',
-      "Year selector drives React state which triggers a smooth animated chart update",
-      "useFetch hook with simulated network latency and graceful loading states",
+      "useMemo-wrapped Highcharts.Options prevents unnecessary chart re-renders on unrelated state changes",
+      "Crosshair tooltip synchronised across all three series via shared: true on the tooltip",
+      'Smooth spline interpolation via type: "spline" — swap to "line" for straight segments',
+      "Year-selector drives React state which rebuilds the options object and triggers a smooth chart update",
     ],
   },
 ];
